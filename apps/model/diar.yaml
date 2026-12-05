@@ -80,6 +80,11 @@ spec:
               value: "v3-streaming"
             - name: LD_LIBRARY_PATH
               value: /opt/nemo-speech/lib
+            # The sidecar has no nvidia.com/gpu request (it shares the pod's
+            # allocation), so the runtime plugin must still be told to inject
+            # libcuda; without this the SDK fails to load with libcuda.so.1.
+            - name: NVIDIA_VISIBLE_DEVICES
+              value: all
           ports:
             - name: diar-stream
               containerPort: 8090
