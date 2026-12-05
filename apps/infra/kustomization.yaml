@@ -4,7 +4,7 @@ namespace: meetily
 resources:
   - namespace.yaml
 configMapGenerator:
-  # Single source of truth: infra/conf.json in this repo.
+  # Single source of truth: apps/infra/conf.json in this repo.
   - name: meetily-conf
     files:
       - conf.json=conf.json

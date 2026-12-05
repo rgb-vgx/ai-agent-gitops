@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/rgb-vgx/ai-agent-gitops.git
     targetRevision: main
-    path: model
+    path: apps/model
   destination:
     server: https://kubernetes.default.svc
     namespace: meetily
