@@ -5,14 +5,7 @@ resources:
   - asr.yaml
   - diar.yaml
   - embed.yaml
-  - msdd.yaml
-  - pyannote.yaml
 configMapGenerator:
-  - name: msdd-src
-    files:
-      - msdd_service.py=msdd_service.py
-    options:
-      disableNameSuffixHash: true
   - name: diar-stream-src
     files:
       - diar_stream_service.py=diar_stream_service.py

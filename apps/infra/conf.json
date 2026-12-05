@@ -28,8 +28,6 @@
     "ASR_ENDPOINT_MIN_SPEECH_SECONDS": "1.0",
     "ASR_ENDPOINT_MIN_GAP_SECONDS": "1.0",
     "ASR_ENDPOINT_RMS": "0.01",
-    "PYANNOTE_URL": "http://meetily-pyannote:8080",
-    "PYANNOTE_LIVE": "1",
     "RECORD_DIR": "/data/recordings",
     "LIVE_ASR_REFINE": "1",
     "ASR_ENDPOINT_VAD": "webrtc",
@@ -40,11 +38,7 @@
     "ASR_SERVER_ENDPOINTING": "0",
     "LIVE_CONSOLIDATE": "1",
     "LIVE_CONSOLIDATE_INTERVAL_SECONDS": "20",
-    "LIVE_CONSOLIDATE_THRESHOLD": "0.50",
-    "PYANNOTE_LIVE_WINDOW_SECONDS": "90",
-    "PYANNOTE_LIVE_INTERVAL_SECONDS": "20",
-    "PYANNOTE_LIVE_MIN_AGE_SECONDS": "10",
-    "MSDD_URL": "http://meetily-msdd:8080"
+    "LIVE_CONSOLIDATE_THRESHOLD": "0.50"
   },
   "asr": {
     "ASR_PORT": "8080",
