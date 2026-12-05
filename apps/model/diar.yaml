@@ -20,7 +20,7 @@ spec:
       runtimeClassName: nvidia
       containers:
         - name: diar
-          image: meetily/diar:dev
+          image: meetily/diar:dev-gpu
           imagePullPolicy: IfNotPresent
           env:
             - name: MEETILY_CONF
