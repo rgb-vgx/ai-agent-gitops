@@ -51,8 +51,14 @@ spec:
               value: "vi"
             - name: DIARIZATION_URL
               value: "http://meetily-diar.meetily.svc.cluster.local:8080"
+            # Long meetings exceed the full-attention positional limit (~6 min);
+            # the streaming pass has no length cap.
             - name: DIARIZATION_MODE
-              value: "offline"
+              value: "streaming"
+            # Native Nemotron-3 streaming diarization (SDK streaming ABI) run by
+            # the diar-stream sidecar in the meetily-diar pod.
+            - name: DIARIZATION_STREAM_URL
+              value: "ws://meetily-diar.meetily.svc.cluster.local:8090/v1/audio/diarizations/stream"
             - name: OFFLINE_REFINE
               value: "1"
             - name: OFFLINE_ASR_URL

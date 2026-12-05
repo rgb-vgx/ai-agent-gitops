@@ -8,6 +8,11 @@ metadata:
     app.kubernetes.io/part-of: meetily
 spec:
   replicas: 1
+  # Only one GPU is available per pod slot and the time-slicing pool is fully
+  # allocated; a surge pod would stay Pending until the old one is gone, so
+  # replace in place instead of rolling.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: meetily-diar
@@ -58,6 +63,51 @@ spec:
             limits:
               memory: 4Gi
               nvidia.com/gpu: 1
+        # Native Nemotron-3 streaming diarization (SDK streaming ABI) exposed
+        # in the protocol meeting-note's live_diarization.py already speaks.
+        # It shares this pod's GPU allocation; the model handle is separate but
+        # the weights are the same GGUF already used for POST diarization.
+        - name: diar-stream
+          image: meeting-note:dev
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "/app/services/diar_stream_service.py"]
+          env:
+            - name: MEETILY_CONF
+              value: /etc/meetily/conf.json
+            - name: DIAR_STREAM_PORT
+              value: "8090"
+            - name: DIAR_STREAM_PRESET
+              value: "v3-streaming"
+            - name: LD_LIBRARY_PATH
+              value: /opt/nemo-speech/lib
+          ports:
+            - name: diar-stream
+              containerPort: 8090
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: diar-stream
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/meetily
+              readOnly: true
+            - name: nemo-speech
+              mountPath: /opt/nemo-speech
+              readOnly: true
+            - name: nemo-cache
+              mountPath: /models/nemo-cache
+              readOnly: true
+            - name: diar-stream-src
+              mountPath: /app/services
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
       volumes:
         - name: conf
           configMap:
@@ -70,6 +120,9 @@ spec:
           hostPath:
             path: /models/nemo-cache
             type: Directory
+        - name: diar-stream-src
+          configMap:
+            name: diar-stream-src
 ---
 apiVersion: v1
 kind: Service
@@ -86,3 +139,6 @@ spec:
     - name: http
       port: 8080
       targetPort: http
+    - name: diar-stream
+      port: 8090
+      targetPort: diar-stream
