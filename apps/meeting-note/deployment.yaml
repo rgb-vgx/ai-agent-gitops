@@ -39,12 +39,16 @@ spec:
               value: "0.0.0.0"
             - name: DIAR_WEB_PORT
               value: "8443"
-            - name: LIVE_DIAR_MODE
-              value: "http"
-            - name: LIVE_DIAR_HTTP_READY
+            # Live text comes from whisper (faster-whisper large-v3) in
+            # pseudo-realtime mode: utterances are split on silence and POSTed
+            # to OFFLINE_ASR_URL, so text appears after each speaker stops.
+            # Without ASR_STREAM_URL the server logs "asr=chunked-http" instead
+            # of using the Nemotron realtime stream, which does not transcribe
+            # Vietnamese reliably (it emits Chinese).
+            - name: OFFLINE_LIVE_ASR
               value: "1"
-            - name: ASR_STREAM_URL
-              value: "ws://meetily-diar.meetily.svc.cluster.local:8080/v1/audio/transcriptions/realtime"
+            - name: OFFLINE_ASR_LANGUAGE
+              value: "vi"
             - name: DIARIZATION_URL
               value: "http://meetily-diar.meetily.svc.cluster.local:8080"
             - name: DIARIZATION_MODE
