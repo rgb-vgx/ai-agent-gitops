@@ -17,11 +17,10 @@ spec:
         app.kubernetes.io/name: meetily-diar
         app.kubernetes.io/part-of: meetily
     spec:
+      runtimeClassName: nvidia
       containers:
         - name: diar
           image: meetily/diar:dev
-          securityContext:
-            privileged: true
           imagePullPolicy: IfNotPresent
           env:
             - name: MEETILY_CONF
@@ -43,15 +42,6 @@ spec:
             initialDelaySeconds: 60
             periodSeconds: 30
           volumeMounts:
-            - {name: nvidia-dev0, mountPath: /dev/nvidia0}
-            - {name: nvidia-ctl, mountPath: /dev/nvidiactl}
-            - {name: nvidia-uvm, mountPath: /dev/nvidia-uvm}
-            - {name: nvidia-uvm-tools, mountPath: /dev/nvidia-uvm-tools}
-            - {name: nvidia-modeset, mountPath: /dev/nvidia-modeset}
-            - {name: nvidia-caps, mountPath: /dev/nvidia-caps}
-            - {name: libcuda, mountPath: /usr/lib/x86_64-linux-gnu/libcuda.so.1}
-            - {name: libnvidia-ml, mountPath: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1}
-            - {name: libnvidia-ptxjit, mountPath: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1}
             - name: conf
               mountPath: /etc/meetily
               readOnly: true
@@ -67,25 +57,8 @@ spec:
               memory: 1Gi
             limits:
               memory: 4Gi
+              nvidia.com/gpu: 1
       volumes:
-        - name: nvidia-dev0
-          hostPath: {path: /dev/nvidia0, type: CharDevice}
-        - name: nvidia-ctl
-          hostPath: {path: /dev/nvidiactl, type: CharDevice}
-        - name: nvidia-uvm
-          hostPath: {path: /dev/nvidia-uvm, type: CharDevice}
-        - name: nvidia-uvm-tools
-          hostPath: {path: /dev/nvidia-uvm-tools, type: CharDevice}
-        - name: nvidia-modeset
-          hostPath: {path: /dev/nvidia-modeset, type: CharDevice}
-        - name: nvidia-caps
-          hostPath: {path: /dev/nvidia-caps, type: Directory}
-        - name: libcuda
-          hostPath: {path: /usr/lib/x86_64-linux-gnu/libcuda.so.1, type: File}
-        - name: libnvidia-ml
-          hostPath: {path: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1, type: File}
-        - name: libnvidia-ptxjit
-          hostPath: {path: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1, type: File}
         - name: conf
           configMap:
             name: meetily-conf
