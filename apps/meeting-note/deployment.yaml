@@ -47,6 +47,11 @@ spec:
             # Vietnamese reliably (it emits Chinese).
             - name: OFFLINE_LIVE_ASR
               value: "1"
+            # Cut audio at the Nemotron streaming diarization turns and send
+            # each turn to whisper, so text carries its speaker live instead of
+            # `Speaker ?` until Stop.
+            - name: LIVE_TURN_ASR
+              value: "1"
             - name: OFFLINE_ASR_LANGUAGE
               value: "vi"
             - name: DIARIZATION_URL
