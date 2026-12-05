@@ -60,7 +60,7 @@
   "diar": {
     "DIAR_PORT": "8080",
     "DIAR_DEVICE": "cuda",
-    "ASR_MODEL": "/models/nemo-cache/models/nvidia/nemotron-3.5-asr-streaming-0.6b/1c8deaecc64b91f034d73e08dd8b64625eb3395d/nemotron-3.5-asr-streaming-0.6b.q8_0.gguf",
+    "ASR_MODEL": "",
     "DIAR_MODEL": "/models/nemo-cache/models/nvidia/Nemotron-3-Diarization/f667ed73aee57d40cc39428eb768b4fd87a0a29e/Nemotron-3-Diarization.q8_0.gguf",
     "NEMO_ENDPOINTING": "0",
     "NEMO_VAD_BASED_EOU": "0",
