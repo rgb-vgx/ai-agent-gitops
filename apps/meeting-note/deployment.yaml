@@ -96,5 +96,9 @@ spec:
             - name: data
               mountPath: /data
       volumes:
+        # Persist enrollments, glossary and recordings across pod restarts.
+        # /data also holds the existing voiceprints from the legacy web pod.
         - name: data
-          emptyDir: {}
+          hostPath:
+            path: /data
+            type: DirectoryOrCreate
