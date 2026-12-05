@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meetily-diar
+  namespace: meetily
+  labels:
+    app.kubernetes.io/name: meetily-diar
+    app.kubernetes.io/part-of: meetily
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meetily-diar
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: meetily-diar
+        app.kubernetes.io/part-of: meetily
+    spec:
+      containers:
+        - name: diar
+          image: meetily/diar:dev
+          securityContext:
+            privileged: true
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MEETILY_CONF
+              value: /etc/meetily/conf.json
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          volumeMounts:
+            - {name: nvidia-dev0, mountPath: /dev/nvidia0}
+            - {name: nvidia-ctl, mountPath: /dev/nvidiactl}
+            - {name: nvidia-uvm, mountPath: /dev/nvidia-uvm}
+            - {name: nvidia-uvm-tools, mountPath: /dev/nvidia-uvm-tools}
+            - {name: nvidia-modeset, mountPath: /dev/nvidia-modeset}
+            - {name: nvidia-caps, mountPath: /dev/nvidia-caps}
+            - {name: libcuda, mountPath: /usr/lib/x86_64-linux-gnu/libcuda.so.1}
+            - {name: libnvidia-ml, mountPath: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1}
+            - {name: libnvidia-ptxjit, mountPath: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1}
+            - name: conf
+              mountPath: /etc/meetily
+              readOnly: true
+            - name: nemo-speech
+              mountPath: /opt/nemo-speech
+              readOnly: true
+            - name: nemo-cache
+              mountPath: /models/nemo-cache
+              readOnly: true
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+      volumes:
+        - name: nvidia-dev0
+          hostPath: {path: /dev/nvidia0, type: CharDevice}
+        - name: nvidia-ctl
+          hostPath: {path: /dev/nvidiactl, type: CharDevice}
+        - name: nvidia-uvm
+          hostPath: {path: /dev/nvidia-uvm, type: CharDevice}
+        - name: nvidia-uvm-tools
+          hostPath: {path: /dev/nvidia-uvm-tools, type: CharDevice}
+        - name: nvidia-modeset
+          hostPath: {path: /dev/nvidia-modeset, type: CharDevice}
+        - name: nvidia-caps
+          hostPath: {path: /dev/nvidia-caps, type: Directory}
+        - name: libcuda
+          hostPath: {path: /usr/lib/x86_64-linux-gnu/libcuda.so.1, type: File}
+        - name: libnvidia-ml
+          hostPath: {path: /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1, type: File}
+        - name: libnvidia-ptxjit
+          hostPath: {path: /usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1, type: File}
+        - name: conf
+          configMap:
+            name: meetily-conf
+        - name: nemo-speech
+          hostPath:
+            path: /opt/nemo-speech
+            type: Directory
+        - name: nemo-cache
+          hostPath:
+            path: /models/nemo-cache
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: meetily-diar
+  namespace: meetily
+  labels:
+    app.kubernetes.io/name: meetily-diar
+    app.kubernetes.io/part-of: meetily
+spec:
+  selector:
+    app.kubernetes.io/name: meetily-diar
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: meeting-note-web
+  namespace: meeting-note
+  labels:
+    app.kubernetes.io/name: meeting-note-web
+    app.kubernetes.io/part-of: meeting-note
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: meeting-note-web
+  ports:
+    - name: http
+      port: 8443
+      targetPort: http

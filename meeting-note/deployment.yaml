@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meeting-note-web
+  namespace: meeting-note
+  labels:
+    app.kubernetes.io/name: meeting-note-web
+    app.kubernetes.io/part-of: meeting-note
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: meeting-note-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: meeting-note-web
+        app.kubernetes.io/part-of: meeting-note
+    spec:
+      containers:
+        - name: web
+          image: meeting-note:dev
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            # DIAR_WEB_USER / DIAR_WEB_PASSWORD / DIAR_WEB_TOKEN. Created by
+            # `kubectl create secret generic meeting-note-auth ...`; never
+            # committed to this repository.
+            - secretRef:
+                name: meeting-note-auth
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: DIAR_WEB_HOST
+              value: "0.0.0.0"
+            - name: DIAR_WEB_PORT
+              value: "8443"
+            - name: LIVE_DIAR_MODE
+              value: "http"
+            - name: LIVE_DIAR_HTTP_READY
+              value: "1"
+            - name: ASR_STREAM_URL
+              value: "ws://meetily-diar.meetily.svc.cluster.local:8080/v1/audio/transcriptions/realtime"
+            - name: DIARIZATION_URL
+              value: "http://meetily-diar.meetily.svc.cluster.local:8080"
+            - name: DIARIZATION_MODE
+              value: "offline"
+            - name: OFFLINE_REFINE
+              value: "1"
+            - name: OFFLINE_ASR_URL
+              value: "http://meetily-asr.meetily.svc.cluster.local:8080"
+            - name: OFFLINE_ASR_MODE
+              value: "service"
+            - name: EMBEDDING_URL
+              value: "http://meetily-embed.meetily.svc.cluster.local:8080"
+            - name: REFINE_DIARIZER
+              value: "auto"
+            - name: SPEAKER_LINKER
+              value: "1"
+            - name: GLOBAL_RECLUSTER
+              value: "1"
+            - name: RECORD_AUDIO
+              value: "1"
+            - name: RECORD_DIR
+              value: "/data/recordings"
+            - name: ENROLLMENTS_FILE
+              value: "/data/enrollments.json"
+            - name: GLOSSARY_FILE
+              value: "/data/glossary.json"
+          ports:
+            - name: http
+              containerPort: 8443
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
