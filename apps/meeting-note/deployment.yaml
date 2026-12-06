@@ -32,60 +32,6 @@ spec:
             # committed to this repository.
             - secretRef:
                 name: meeting-note-auth
-          env:
-            - name: PYTHONUNBUFFERED
-              value: "1"
-            - name: DIAR_WEB_HOST
-              value: "0.0.0.0"
-            - name: DIAR_WEB_PORT
-              value: "8443"
-            # Live text comes from whisper (faster-whisper large-v3) in
-            # pseudo-realtime mode: utterances are split on silence and POSTed
-            # to OFFLINE_ASR_URL, so text appears after each speaker stops.
-            # Without ASR_STREAM_URL the server logs "asr=chunked-http" instead
-            # of using the Nemotron realtime stream, which does not transcribe
-            # Vietnamese reliably (it emits Chinese).
-            - name: OFFLINE_LIVE_ASR
-              value: "1"
-            # Cut audio at the Nemotron streaming diarization turns and send
-            # each turn to whisper, so text carries its speaker live instead of
-            # `Speaker ?` until Stop.
-            - name: LIVE_TURN_ASR
-              value: "1"
-            - name: OFFLINE_ASR_LANGUAGE
-              value: "vi"
-            - name: DIARIZATION_URL
-              value: "http://meetily-diar.meetily.svc.cluster.local:8080"
-            # Long meetings exceed the full-attention positional limit (~6 min);
-            # the streaming pass has no length cap.
-            - name: DIARIZATION_MODE
-              value: "streaming"
-            # Native Nemotron-3 streaming diarization (SDK streaming ABI) run by
-            # the diar-stream sidecar in the meetily-diar pod.
-            - name: DIARIZATION_STREAM_URL
-              value: "ws://meetily-diar.meetily.svc.cluster.local:8090/v1/audio/diarizations/stream"
-            - name: OFFLINE_REFINE
-              value: "1"
-            - name: OFFLINE_ASR_URL
-              value: "http://meetily-asr.meetily.svc.cluster.local:8080"
-            - name: OFFLINE_ASR_MODE
-              value: "service"
-            - name: EMBEDDING_URL
-              value: "http://meetily-embed.meetily.svc.cluster.local:8080"
-            - name: REFINE_DIARIZER
-              value: "auto"
-            - name: SPEAKER_LINKER
-              value: "1"
-            - name: GLOBAL_RECLUSTER
-              value: "1"
-            - name: RECORD_AUDIO
-              value: "1"
-            - name: RECORD_DIR
-              value: "/data/recordings"
-            - name: ENROLLMENTS_FILE
-              value: "/data/enrollments.json"
-            - name: GLOSSARY_FILE
-              value: "/data/glossary.json"
           ports:
             - name: http
               containerPort: 8443
@@ -108,9 +54,17 @@ spec:
             limits:
               memory: 1Gi
           volumeMounts:
+            # conf.json from this repository (see kustomization.yaml), at the
+            # path the service reads by default.
+            - name: conf
+              mountPath: /etc/meeting-note
+              readOnly: true
             - name: data
               mountPath: /data
       volumes:
+        - name: conf
+          configMap:
+            name: meeting-note-conf
         # Persist enrollments, glossary and recordings across pod restarts.
         # /data also holds the existing voiceprints from the legacy web pod.
         - name: data

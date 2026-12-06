@@ -5,3 +5,10 @@ resources:
   - namespace.yaml
   - deployment.yaml
   - service.yaml
+configMapGenerator:
+  # Single source of truth for the web service: apps/meeting-note/conf.json.
+  # The name keeps its content hash, so editing the file rolls the pod (the
+  # service reads its configuration once at start-up).
+  - name: meeting-note-conf
+    files:
+      - conf.json=conf.json
