@@ -239,6 +239,29 @@ async def _run(func, *args):
 # --------------------------------------------------------------------------
 # WebSocket server
 # --------------------------------------------------------------------------
+class SegmentDiff:
+    """Track what the client has seen and return only what changed.
+
+    The SDK reports every segment of the stream on each call. While two people
+    overlap, more than one segment grows at once, so re-sending only the last
+    one would leave the other speaker's turn truncated on the client. Segments
+    are keyed by (speaker, start): a new key or a longer end is re-sent.
+    """
+
+    def __init__(self) -> None:
+        self._ends: dict[tuple[str, float], float] = {}
+
+    def changed(self, segments: list[dict]) -> list[dict]:
+        out = []
+        for segment in segments:
+            key = (segment["speaker"], segment["start"])
+            if self._ends.get(key) != segment["end"]:
+                self._ends[key] = segment["end"]
+                out.append(segment)
+        out.sort(key=lambda item: (item["start"], item["end"]))
+        return out
+
+
 def _update(segments: list[dict]) -> dict:
     return {
         "type": "diarization.update",
@@ -268,8 +291,7 @@ async def handler(connection: websockets.ServerConnection) -> None:
         )
     )
     processed_s = 0.0
-    sent = 0
-    last_end = -1.0
+    diff = SegmentDiff()
     print("[diar-stream] session started", flush=True)
     try:
         async for message in connection:
@@ -293,18 +315,9 @@ async def handler(connection: websockets.ServerConnection) -> None:
                         {"type": "audio.ack", "processed_until": round(processed_s, 3)}
                     )
                 )
-                # The last segment grows as audio arrives; resend it so the
-                # client can extend the turn instead of dropping the tail.
-                start_index = max(0, sent - 1) if sent else 0
-                changed = len(segments) > sent or (
-                    segments and segments[-1]["end"] != last_end
-                )
-                if changed and len(segments) > start_index:
-                    await connection.send(
-                        json.dumps(_update(segments[start_index:]))
-                    )
-                sent = len(segments)
-                last_end = segments[-1]["end"] if segments else last_end
+                changed = diff.changed(segments)
+                if changed:
+                    await connection.send(json.dumps(_update(changed)))
                 continue
 
             try:
@@ -322,11 +335,9 @@ async def handler(connection: websockets.ServerConnection) -> None:
                     json.dumps({"type": "error", "message": str(error)})
                 )
                 break
-            # Only the tail can still change at finish; earlier segments were
-            # already sent with their final end when they closed. Resending all
-            # of them makes the client append duplicate turns.
-            start_index = max(0, sent - 1) if sent else 0
-            tail = segments[start_index:]
+            # Only segments that changed since the last update are sent;
+            # resending everything makes the client append duplicate turns.
+            tail = diff.changed(segments)
             if tail:
                 await connection.send(json.dumps(_update(tail)))
             await connection.send(
