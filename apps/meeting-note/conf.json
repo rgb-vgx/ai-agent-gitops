@@ -55,6 +55,8 @@
     "DIARIZATION_MODE": "streaming",
     "_AUTO_SUMMARY_AFTER_STOP": "1 = tạo biên bản bằng LLM sau khi Dừng (cần OPENCODE_BASE_URL/OPENCODE_API_KEY trong Secret). Tạm tắt; đặt 1 để bật lại.",
     "AUTO_SUMMARY_AFTER_STOP": "0",
+    "_SUMMARY_CHUNK_CHARS": "Số ký tự tối đa trong một lần gọi LLM tóm tắt. Transcript dài hơn không bị cắt: được chia theo dòng thành nhiều phần, LLM ghi chú từng phần rồi tổng hợp thành biên bản.",
+    "SUMMARY_CHUNK_CHARS": "24000",
     "_SPEAKER_LINKER": "Gán danh tính speaker bằng embedding (cần EMBEDDING_URL, meetily-embed). Live-turn dùng thẳng slot của Nemotron nên tắt; sẽ gỡ khi refactor.",
     "SPEAKER_LINKER": "0",
     "_section_data": "===== Dữ liệu trên volume /data (hostPath /data của node k3d) =====",
